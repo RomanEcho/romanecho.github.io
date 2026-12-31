@@ -48,6 +48,59 @@ async function fetchJson<T>(path: string): Promise<T> {
   return res.json();
 }
 
+export interface SystemMetric {
+  timestamp: string;
+  cpu_usage: number;
+  cpu_count: number;
+  memory_total: number;
+  memory_used: number;
+  memory_available: number;
+  swap_total: number;
+  swap_used: number;
+  disk_total: number;
+  disk_used: number;
+  disk_available: number;
+  load_1m: number;
+  load_5m: number;
+  load_15m: number;
+  uptime_seconds: number;
+  network_rx_bytes: number;
+  network_tx_bytes: number;
+  container_count: number;
+  containers_running: number;
+  hostname: string;
+}
+
+export interface SystemMetricPoint {
+  timestamp: string;
+  cpu_usage: number;
+  memory_used: number;
+  memory_total: number;
+  disk_used: number;
+  disk_total: number;
+  load_1m: number;
+  network_rx_bytes: number;
+  network_tx_bytes: number;
+  container_count: number;
+  containers_running: number;
+}
+
+export interface SystemResponse {
+  current: SystemMetric | null;
+  history: SystemMetricPoint[];
+}
+
+export interface AnomalyRow {
+  id: number;
+  source_id: number | null;
+  observation_id: number;
+  anomaly_type: string;
+  confidence: number;
+  description: string | null;
+  status: string;
+  created_at: string;
+}
+
 export const api = {
   health: () => fetchJson<Health>("/v1/health"),
   stats: () => fetchJson<PipelineStats>("/v1/stats"),
@@ -60,5 +113,10 @@ export const api = {
   sources: (obsId: string, limit = 100, offset = 0) =>
     fetchJson<Source[]>(
       `/v1/observations/${obsId}/sources?limit=${limit}&offset=${offset}`,
+    ),
+  system: () => fetchJson<SystemResponse>("/v1/system"),
+  anomalies: (limit = 50, offset = 0) =>
+    fetchJson<AnomalyRow[]>(
+      `/v1/anomalies?limit=${limit}&offset=${offset}`,
     ),
 };
