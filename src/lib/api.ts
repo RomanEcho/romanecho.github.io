@@ -116,7 +116,5 @@ export const api = {
     ),
   system: () => fetchJson<SystemResponse>("/v1/system"),
   anomalies: (limit = 50, offset = 0) =>
-    fetchJson<AnomalyRow[]>(
-      `/v1/anomalies?limit=${limit}&offset=${offset}`,
-    ),
+    fetchJson<AnomalyRow[]>(`/v1/anomalies?limit=${limit}&offset=${offset}`),
 };
