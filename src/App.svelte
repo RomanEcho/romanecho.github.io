@@ -1,14 +1,19 @@
 <script lang="ts">
-  import { api, type Observation, type PipelineStats, type Health } from "./lib/api";
+  import { api, type Observation, type PipelineStats, type Health, type SystemResponse, type AnomalyRow } from "./lib/api";
   import StatsBar from "./lib/StatsBar.svelte";
   import ObservationList from "./lib/ObservationList.svelte";
+  import SystemDashboard from "./lib/SystemDashboard.svelte";
+  import AnomalyList from "./lib/AnomalyList.svelte";
 
   let stats: PipelineStats | null = $state(null);
   let health: Health | null = $state(null);
   let observations: Observation[] = $state([]);
+  let systemData: SystemResponse | null = $state(null);
+  let anomalies: AnomalyRow[] = $state([]);
   let apiOnline = $state(false);
   let loading = $state(true);
   let error: string | null = $state(null);
+  let activeTab: "overview" | "system" | "anomalies" = $state("overview");
 
   async function loadData() {
     loading = true;
@@ -16,9 +21,11 @@
     try {
       health = await api.health();
       apiOnline = true;
-      [stats, observations] = await Promise.all([
+      [stats, observations, systemData, anomalies] = await Promise.all([
         api.stats(),
         api.observations(),
+        api.system().catch(() => null),
+        api.anomalies().catch(() => []),
       ]);
     } catch (e) {
       apiOnline = false;
@@ -70,15 +77,52 @@
     </section>
   {/if}
 
-  {#if observations.length > 0}
+  {#if apiOnline}
+    <nav class="tab-bar">
+      <button class="tab" class:active={activeTab === "overview"} onclick={() => activeTab = "overview"}>Observations</button>
+      <button class="tab" class:active={activeTab === "system"} onclick={() => activeTab = "system"}>System</button>
+      <button class="tab" class:active={activeTab === "anomalies"} onclick={() => activeTab = "anomalies"}>
+        Anomalies
+        {#if stats?.total_anomalies}
+          <span class="badge">{stats.total_anomalies.toLocaleString()}</span>
+        {/if}
+      </button>
+    </nav>
+  {/if}
+
+  {#if activeTab === "overview"}
+    {#if observations.length > 0}
+      <section>
+        <h2>Recent Observations</h2>
+        <ObservationList {observations} onSelect={handleSelect} />
+      </section>
+    {:else if apiOnline && !loading}
+      <div class="glass-panel">
+        <p>No observations yet. The pipeline will start collecting data soon.</p>
+      </div>
+    {/if}
+  {:else if activeTab === "system"}
     <section>
-      <h2>Recent Observations</h2>
-      <ObservationList {observations} onSelect={handleSelect} />
+      <h2>Server Monitoring</h2>
+      {#if systemData}
+        <SystemDashboard data={systemData} />
+      {:else}
+        <div class="glass-panel">
+          <p>System metrics not yet available. The monitoring service collects data every 30 seconds.</p>
+        </div>
+      {/if}
     </section>
-  {:else if apiOnline && !loading}
-    <div class="glass-panel">
-      <p>No observations yet. The pipeline will start collecting data soon.</p>
-    </div>
+  {:else if activeTab === "anomalies"}
+    <section>
+      <h2>Top Anomalies</h2>
+      {#if anomalies.length > 0}
+        <AnomalyList {anomalies} />
+      {:else}
+        <div class="glass-panel">
+          <p>No anomalies detected yet.</p>
+        </div>
+      {/if}
+    </section>
   {/if}
 
   <footer>
@@ -163,6 +207,46 @@
     50% {
       opacity: 1;
     }
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 1.5rem 0 0;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #666;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .tab:hover {
+    color: #aaa;
+  }
+
+  .tab.active {
+    color: #d0d0d0;
+    border-bottom-color: #4c4;
+  }
+
+  .badge {
+    font-size: 0.6rem;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0.1rem 0.4rem;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
   }
 
   section {
