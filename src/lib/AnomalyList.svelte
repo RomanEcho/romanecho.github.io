@@ -30,7 +30,10 @@
   {#each anomalies as a (a.id)}
     <div class="anomaly-row">
       <span class="type-badge">{typeLabel(a.anomaly_type)}</span>
-      <span class="confidence" style="color:{confidenceColor(a.confidence)}"
+      <span
+        class="confidence"
+        style="color:{confidenceColor(a.confidence)}"
+        title="Uncalibrated anomaly score"
         >{(a.confidence * 100).toFixed(0)}%</span
       >
       <span class="desc">{a.description ?? "—"}</span>
