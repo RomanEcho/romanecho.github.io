@@ -102,4 +102,25 @@
     background: rgba(100, 200, 100, 0.1);
     color: #8c8;
   }
+
+  @media (max-width: 600px) {
+    .observation-list {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      min-width: 500px;
+    }
+    th, td {
+      padding: 0.5rem 0.6rem;
+      font-size: 0.75rem;
+    }
+    .mono {
+      font-size: 0.65rem;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
 </style>

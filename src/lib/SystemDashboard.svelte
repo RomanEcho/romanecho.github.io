@@ -176,6 +176,16 @@
     }
   }
 
+  @media (max-width: 400px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    .metric-card {
+      padding: 0.6rem 0.75rem;
+    }
+  }
+
   .metric-card {
     background: rgba(255, 255, 255, 0.02);
     border: 1px solid rgba(255, 255, 255, 0.08);
