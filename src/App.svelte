@@ -171,6 +171,22 @@
     margin: 0.5rem 0 0;
   }
 
+  @media (max-width: 600px) {
+    .app {
+      padding: 1rem 0.75rem;
+    }
+    header {
+      padding: 1.5rem 0 1rem;
+    }
+    h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.15em;
+    }
+    .subtitle {
+      font-size: 0.8rem;
+    }
+  }
+
   .status-line {
     display: flex;
     align-items: center;

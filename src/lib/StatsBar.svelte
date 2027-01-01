@@ -74,4 +74,24 @@
     color: #666;
     margin-top: 0.3rem;
   }
+
+  @media (max-width: 600px) {
+    .stats-bar {
+      flex-wrap: wrap;
+    }
+    .stat {
+      flex: 1 1 calc(50% - 1px);
+      min-width: 0;
+      padding: 0.8rem 0.5rem;
+    }
+    .stat:nth-child(5) {
+      flex: 1 1 100%;
+    }
+    .value {
+      font-size: 1.3rem;
+    }
+    .label {
+      font-size: 0.65rem;
+    }
+  }
 </style>
